@@ -1,0 +1,7 @@
+# Windows download metadata streams
+*:Zone.Identifier
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
