@@ -1,14 +1,14 @@
 ---
 name: to-tickets
-description: 把一个计划、spec 或当前对话拆成一组曳光弹 ticket，每个都声明自己的阻塞边，并发布到已配置的跟踪器（本地是每个 ticket 一个文件里的文本形式，真实跟踪器上是原生的阻塞链接）。
+description: 把计划、spec 或当前对话拆成一组端到端纵向切片（vertical slice）ticket，声明各自的阻塞依赖边，并发布到已配置的 issue 跟踪器。
 disable-model-invocation: true
 ---
 
 # To Tickets
 
-把一个计划、spec 或对话拆成一组 **ticket**：曳光弹（tracer-bullet）式的纵向切片，每个都声明**阻塞**它的那些 ticket。
+把一个计划、spec 或对话拆成一组 **ticket**：端到端纵向切片（vertical slice，又称 tracer-bullet / 曳光弹式切片），每个都声明**阻塞**它的那些 ticket。
 
-issue 跟踪器和分诊标签词表应当已经提供给你了。如果没有，让用户运行 `/setup-matt-pocock-skills`。
+issue 跟踪器应当已经配置好；若尚未配置，让用户运行 `/setup-matt-pocock-skills`。若仅缺少分诊标签词表（`triage-labels.md`），默认使用 `ready-for-agent` 标签即可，不必阻断。
 
 ## 过程
 
@@ -59,10 +59,10 @@ issue 跟踪器和分诊标签词表应当已经提供给你了。如果没有�
 
 发布已批准的 ticket。**如何**发布取决于 `/setup-matt-pocock-skills` 配置的跟踪器；两种情况下 ticket 都一样，只有阻塞边的形态变了：
 
-- **本地文件** → 在 `.scratch/<feature-slug>/issues/<NN>-<slug>.md` 下每个 ticket 写一个文件，按依赖顺序从 `01` 开始编号（阻塞者在前）。每个文件的"Blocked by"列出它依赖的编号/标题。使用下面按票的模板：一个文件一个 ticket，绝不用一个合并文件。
-- **一个真实的 issue 跟踪器（GitHub、Linear 等）** → 按依赖顺序（阻塞者在前）为每个 ticket 发布一个 issue，这样每个 ticket 的阻塞边就能引用真实的标识符。平台有原生阻塞关系就用它；否则把每个 ticket 的"Blocked by"设成那些阻塞 issue。如果来源是一个既有的 issue，让每个 ticket 成为它的子 issue（见跟踪器文档的操作）。除非另有指示，打上 `ready-for-agent` 分诊标签；这些 ticket 按构造就是可被 agent 抓取的。
+- **本地文件** → 在 `.scratch/<feature-slug>/issues/<NN>-<slug>.md` 下每个 ticket 写一个文件，按依赖顺序从 `01` 开始编号（阻塞者在前）。文件顶部使用与 `issue-tracker-local.md` 一致的 `Status:` 和 `Blocked by:` 字段，绝不用一个合并文件。
+- **远程 issue 跟踪器（GitHub、GitLab 等）** → 按依赖拓扑顺序（先创建无阻塞者的 ticket，再创建下游 ticket）逐个发布 issue，确保阻塞边能引用真实编号。平台有原生阻塞关系就用它；否则在正文顶部写 `Blocked by: #<n>`。若来源是既有父 issue，按跟踪器文档将其关联为子 issue。除非另有指示，打上 `ready-for-agent` 分诊标签。
 
-按**前沿**推进：任何阻塞者全部完成的 ticket。对一条纯线性链条来说，就是从顶到底。
+创建顺序按**拓扑前沿**推进：先发布所有前置阻塞项均已创建的 ticket（纯线性链条即从顶到底依次创建）。
 
 不要关闭或修改任何父 issue。
 
@@ -70,11 +70,14 @@ issue 跟踪器和分诊标签词表应当已经提供给你了。如果没有�
 
 # <NN>：<Ticket 标题>
 
-**要构建什么：** 这个 ticket 让什么端到端的行为跑通，从用户的视角描述，而不是逐层列实现。
+Status: ready-for-agent
+Blocked by: none（或阻塞 ticket 编号，如 01, 02）
 
-**被谁阻塞：** 卡住这个 ticket 的那些 ticket 的编号/标题，或"无（可立即开始）"。
+## 要构建什么
 
-**状态：** ready-for-agent
+这个 ticket 让什么端到端的行为跑通，从用户的视角描述，而不是逐层列实现。
+
+## 验收标准
 
 - [ ] 验收标准 1
 - [ ] 验收标准 2

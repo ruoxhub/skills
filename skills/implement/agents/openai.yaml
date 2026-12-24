@@ -1,5 +1,5 @@
 interface:
-  display_name: "Implement"
-  short_description: "Build work from a spec or tickets"
+  display_name: "单分支轻量实现"
+  short_description: "在当前分支串行实现单个 ticket 或轻量 spec"
 policy:
   allow_implicit_invocation: false

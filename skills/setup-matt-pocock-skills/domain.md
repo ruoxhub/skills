@@ -8,7 +8,7 @@
 - 仓库根目录的 **`GLOSSARY-MAP.md`**（如果存在）：它指向每个上下文一个 `GLOSSARY.md`。读取与主题相关的每一个。
 - **`docs/adr/`**：读取触及你即将工作区域的 ADR。在多上下文仓库中，还要检查 `src/<context>/docs/adr/` 里的上下文范围决策。
 
-如果这些文件中有任何不存在，**静默继续**。不要标记它们的缺失；不要建议预先创建它们。`/domain-modeling` skill（通过 `/grill-with-docs` 和 `/improve-codebase-architecture` 抵达）会在术语或决策真正被解决时惰性创建它们。
+如果这些文件中有任何不存在，**静默继续**。不要标记它们的缺失；不要建议预先创建它们。`domain-modeling` skill（可配合 `grilling` 和 `improve-codebase-architecture` 使用）会在术语或决策真正被敲定时惰性创建它们。
 
 ## 文件结构
 

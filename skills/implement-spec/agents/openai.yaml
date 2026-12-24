@@ -1,5 +1,5 @@
 interface:
-  display_name: "Implement Spec"
-  short_description: "Implement the result of /to-spec and /to-tickets in code."
+  display_name: "按 Spec 并行实现"
+  short_description: "以任务图 DAG 与独立 worktree 并行交付整份 spec 与 ticket"
 policy:
   allow_implicit_invocation: false

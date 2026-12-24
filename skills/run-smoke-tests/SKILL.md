@@ -1,42 +1,38 @@
 ---
 name: run-smoke-tests
-description: 运行 Playwright 冒烟测试、调试失败并验证修复
+description: 当需要在改动前后运行项目既有 Playwright / 端到端冒烟测试套件、调试失败并修复至稳定通过时使用。若只需针对某项具体主张采集前后对照证据而不修改代码，请用 verify-this。
 ---
 
 # 运行冒烟测试
 
-## 触发条件
-
-在变更前后需要进行端到端冒烟验证。
-
 ## 工作流
 
-1. 为目标应用构建前置依赖。
-2. 运行相关的冒烟测试套件或聚焦的测试文件。
-3. 如果失败，检查 traces/logs 并定位根本原因。
-4. 应用最小修复并重新运行，直到稳定。
+1. **定位真实命令**：先查阅仓库的 `package.json`、CI workflow 或测试文档，确定项目实际的构建与 Playwright / 冒烟测试命令，不要盲目猜测脚本名。
+2. **构建与执行**：按需完成前置构建，先运行聚焦的目标测试文件或相关冒烟子集，再跑完整冒烟套件。
+3. **定位根因**：测试失败时检查 trace、截图、控制台与服务日志，先明确归因——是**产品代码缺陷**还是**测试脆弱/环境问题**。
+4. **修复并复跑防抖**：应用最小修复后重复运行通过的用例（至少 2 次）验证稳定性，避免偶发误绿。
 
-## 示例命令
+## 常见命令示例（视项目实际脚本调整）
 
 ```bash
-# Run full smoke suite
-npm run smoketest
+# Playwright 常见用法
+npx playwright test
+npx playwright test path/to/test.spec.ts
 
-# Run a specific smoke test file
+# 部分仓库自定义脚本示例（先核对 package.json）
+pnpm test:e2e
 npm run smoketest -- path/to/test.spec.ts
-
-# Faster iteration when build artifacts are ready
-npm run smoketest-no-compile -- path/to/test.spec.ts
 ```
 
-## 防护措施
+## 护栏
 
-- 优先使用确定性的等待和断言，而非脆弱的超时设置。
-- 重新运行已通过的修复，以减少不稳定的误报。
-- 仅在明确要求并有记录的情况下隔离测试。
+- **严禁为跑绿而弱化断言**：不得通过删除断言、放宽预期或跳过失败分支来掩盖真实的产品缺陷。
+- 优先使用确定性的状态等待与语义选择器，而非硬编码 `sleep` 超时。
+- **重试上限**：同一失败经过 3 轮聚焦排查仍未稳定定位或修复时，停止盲试，整理已采集的 trace/日志向用户汇报。
+- 仅在用户明确要求且具备追踪记录时才隔离（quarantine）不稳定测试，采用框架规范标记（如 `test.fixme` / `test.skip`）并附对应 issue 链接与原因说明。
 
 ## 输出
 
-- 测试结果摘要
-- 根本原因与修复
-- 剩余的偶发失败风险（如有）
+- 执行命令与测试结果摘要
+- 失败归因（产品缺陷 / 测试脆弱）与已应用修复
+- 复跑稳定性结论及剩余风险（如有）

@@ -1,7 +1,7 @@
 ---
 name: pr-review-canvas
 disable-model-invocation: true
-description: 生成交互式 PR 审查 walkthrough 的 HTML 页面。通过 gh API 获取 PR 数据，将文件归类为核心变更与机械性变更，添加审查者注释，并渲染带 moved-code 检测的 diff。适用于用户粘贴 GitHub PR URL 并要求审查、walkthrough 或总结，或说“审查这个 PR”时。
+description: 显式调用（/pr-review-canvas）：为指定 GitHub PR 生成交互式 HTML walkthrough 审阅页面，归类核心变更与机械性变更，附带审查者注释与带 moved-code 检测的 diff。文本级 Standards/Spec 缺陷审计请使用 code-review。
 ---
 
 # PR Review Canvas
@@ -104,24 +104,25 @@ fetch(url):
 
 **关键：Patch 字符串除了换行符、反斜杠和引号之外，还可能包含 `</script>`。** 即使使用 `json.dumps(...)` 也不够，因为如果你将原始输出粘贴到可执行的 `<script>` 中，HTML 解析可能会提前终止该标签。绝不要手动将 patch 字符串嵌入 JS/JSON。而应使用以下安全方式：
 
-1. 在获取步骤中，使用 `jq` 将 patch 保存到 JSON 文件（它能正确处理转义）：
+1. 在获取步骤中，使用 `gh api --paginate --slurp` 合并多页结果后再通过 `jq` 保存到 JSON 文件（避免多页 PR 输出多个并列 JSON 对象导致解析失败）：
 ```bash
-gh api repos/{owner}/{repo}/pulls/{number}/files --paginate \
-  --jq '[.[] | {key: (.filename | gsub("[^a-zA-Z0-9]"; "_")), value: (.patch // "")}] | from_entries' \
+gh api repos/{owner}/{repo}/pulls/{number}/files --paginate --slurp \
+  --jq 'add | map({key: (.filename | gsub("[^a-zA-Z0-9]"; "_")), value: (.patch // "")}) | from_entries' \
   > /tmp/pr-patches-{number}.json
 ```
 
-2. 在组装步骤中，使用 Python 将 JSON 安全地注入 `template.html`：
+2. 在组装步骤中，使用 Python 从**本 skill 目录**读取静态资源，并将 JSON 安全地注入 `template.html`（将 `<skill-dir>` 替换为本 skill 的实际目录路径）：
 ```bash
 python3 <<'PY'
 import json
 from pathlib import Path
 
+skill_dir = Path('<skill-dir>')
 patches = json.loads(Path('/tmp/pr-patches-{number}.json').read_text())
 html = Path('/tmp/pr-review-{number}-body.html').read_text()
-css = Path('styles.css').read_text()
-js = Path('renderer.js').read_text()
-tmpl = Path('template.html').read_text()
+css = (skill_dir / 'styles.css').read_text()
+js = (skill_dir / 'renderer.js').read_text()
+tmpl = (skill_dir / 'template.html').read_text()
 
 # Prevent literal </script> from terminating HTML script tags early.
 safe_json = json.dumps(patches).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
@@ -153,11 +154,11 @@ diff 数据键应与 HTML 中的 `data-diff` 属性值匹配：
 1. 将 body HTML（所有要放入 `<body>` 的内容）写入 `/tmp/pr-review-{number}-body.html`
 2. 使用上述步骤 3 中的 `jq` 命令将 patch 保存到 `/tmp/pr-patches-{number}.json`
 3. 运行上述步骤 3 中的 Python 组装脚本（从该 skill 目录读取 styles.css、renderer.js、template.html，安全注入 body 和 patches，并写出最终 HTML）
-4. 在固定端口上启动本地服务器：
+4. 提供查看方式：直接返回 `/tmp/pr-review-{number}.html` 文件路径；若需要本地 HTTP 访问，先检查端口 `8432` 是否已有同目录服务运行，未运行时再在后台启动：
    ```bash
    cd /tmp && python3 -m http.server 8432 --bind 127.0.0.1
    ```
-   在后台运行此命令，然后将应用内浏览器导航到 `http://127.0.0.1:8432/pr-review-{number}.html`。
+   若当前宿主具备内置浏览器，可打开 `http://127.0.0.1:8432/pr-review-{number}.html`；否则将 URL 与本地文件路径一并交给用户，并提醒审阅结束后清理后台临时服务。
 
    **为什么使用固定端口和 `cd /tmp`：** 后台 shell 没有 TTY，因此 Python 会无限期缓冲其启动消息（"Serving HTTP on..."）——使用端口 0 意味着你永远无法读取所选端口。并且 `--directory /tmp` 虽然可行，但 `cd /tmp` 在不同 Python 版本间更稳健。如果端口 8432 被占用，请尝试 8433、8434 等。
 

@@ -1,8 +1,6 @@
 ---
 name: project-tech-analysis
-description: Produce one evidence-based Chinese technical analysis document for a whole software project - module decomposition, design patterns, Mermaid architecture and request-flow diagrams, refactoring proposals, annotated directory tree, and a runnable onboarding guide with a Hello World change. Use whenever the user asks to analyze, deconstruct, document, or hand over a codebase - phrases like "项目技术分析", "架构解构", "架构分析文档", "模块拆解", "设计模式分析", "二次开发规划", "项目交接文档", "新人入门指南", "画架构图", "explain this repo's architecture", "write an onboarding doc" - even if they only ask for one or two of these sections.
-whenToUse: The user wants a written, code-grounded analysis of an existing project (architecture, modules, patterns, diagrams, improvement proposals, structure, onboarding), not a change to the code itself.
-user-invocable: true
+description: 当用户要求为整个项目产出基于代码证据的书面中文技术分析、架构解构或交接入门文档（如“项目技术分析”“架构解构”“模块拆解”“项目交接文档”“新人入门指南”“二次开发规划”“explain this repo's architecture”“write an onboarding doc”）时使用；只产文档不改业务代码。若只是口头询问某处代码原理请用 how，做交互式重构评审请用 improve-codebase-architecture。
 ---
 
 # 项目技术分析与二次开发规划文档
@@ -23,7 +21,7 @@ user-invocable: true
 一次并行完成以下检查，不要逐个文件打开：
 
 - **清单与入口**：`package.json` / `pnpm-workspace.yaml` / `pyproject.toml` / `go.mod` / `Cargo.toml` / `pom.xml` 等；`main` / `bin` / `scripts` 字段；`main.*`、`app.*`、`index.*`、`cmd/`。
-- **目录结构**：运行 `python <本技能目录>/scripts/repo_tree.py <项目根> --depth 3`，它基于 `git ls-files`，自动跳过构建产物并折叠大目录。
+- **目录结构**：运行 `python3 <本技能目录>/scripts/repo_tree.py <项目根> --depth 3`，它基于 `git ls-files`，自动跳过构建产物并折叠大目录。
 - **约定文档**：`README*`、`AGENTS.md`、`CONTRIBUTING.md`、`docs/`、ADR。它们说明意图，但只作线索，事实以代码为准。
 - **构建、测试、部署**：CI 配置（`.github/workflows/` 等）、`Dockerfile`、`docker-compose*`、测试目录与测试框架配置、版本约束（`engines`、`packageManager`、`.nvmrc`、`.python-version`、`.tool-versions`）。
 

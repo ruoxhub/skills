@@ -3,13 +3,13 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "帮我给 D:/work/learn-llm-agent/open-source/dsh-web 这个 monorepo 写一份完整的技术分析和二次开发规划文档：模块拆解、设计模式、架构图和请求流程图、至少三条重构建议、目录结构说明、新人入门指南（要有 hello world 改动示例）。",
+      "prompt": "帮我给当前这个多包 monorepo 项目写一份完整的技术分析和二次开发规划文档：模块拆解、设计模式、架构图和请求流程图、至少三条重构建议、目录结构说明、新人入门指南（要有 hello world 改动示例）。",
       "expected_output": "One Chinese Markdown file with all six chapters, real file links with line numbers, a renderable Mermaid architecture diagram, one flow traced through real functions, >=3 proposals tied to earlier findings, a tree from git ls-files, onboarding commands and versions taken from package.json / CI with sources cited.",
       "files": []
     },
     {
       "id": 2,
-      "prompt": "我刚接手 open-source/hermes-agent，完全看不懂一条用户消息进来之后是怎么一路走到模型调用、工具执行再返回的。能不能帮我出一份交接文档，重点讲清楚模块划分、用了哪些设计模式、这条消息处理链路（画个图），再告诉我怎么在本地跑起来改个小功能试试。",
+      "prompt": "我刚接手一个 agent 运行时仓库，完全看不懂一条用户消息进来之后是怎么一路走到模型调用、工具执行再返回的。能不能帮我出一份交接文档，重点讲清楚模块划分、用了哪些设计模式、这条消息处理链路（画个图），再告诉我怎么在本地跑起来改个小功能试试。",
       "expected_output": "Handover doc whose flow diagram follows the actual message path with file:function per hop; template categories that do not apply (ORM, user auth) marked not implemented with where it looked; a Hello World change with a verification command.",
       "files": []
     },

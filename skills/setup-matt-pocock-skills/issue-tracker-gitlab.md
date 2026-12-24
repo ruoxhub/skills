@@ -5,8 +5,10 @@
 ## 约定
 
 - **创建 issue**：`glab issue create --title "..." --description "..."`。多行描述用 heredoc。传 `--description -` 打开编辑器。
-- **读取 issue**：`glab issue view <number> --comments`。用 `-F json` 获得机器可读的输出。
-- **列出 issue**：`glab issue list -O json`，配以合适的 `--label` 过滤。
+- **读取 issue**：`glab issue view <number> --comments`（传 `-F json` 获得机器可读输出）。
+- **列出 issue**：`glab issue list -O json`（注：`glab issue list` 使用 `-O json`，`glab issue view`/`glab mr list` 使用 `-F json`），配以合适的 `--label` 过滤。
+- **关联父 issue / 子 issue**：在子 issue 描述顶部写 `Part of #<parent>`（若 GitLab 实例支持原生 epic/work-item 层次，也可直接挂到对应父项）。
+- **声明阻塞边（Blocked by）**：在支持原生阻塞链接的实例上，通过快捷动作评论添加：`glab issue note <child> --message "/blocked_by #<blocker>"`；免费版或不可用时，退回在子 issue 描述顶部写 `Blocked by: #<n>, #<n>`。
 - **在 issue 上评论**：`glab issue note <number> --message "..."`。GitLab 把评论叫 "notes"。
 - **打上 / 移除标签**：`glab issue update <number> --label "..."` / `--unlabel "..."`。多个标签可以用逗号分隔，或重复该标志。
 - **关闭**：`glab issue close <number>`。`glab issue close` 不接受关闭评论，所以先用 `glab issue note <number> --message "..."` 发布解释，再关闭。
@@ -16,7 +18,7 @@
 
 ## 把合并请求当作分诊入口
 
-**MR 作为请求入口：否。** _（如果本仓库把外部合并请求当作功能请求处理，就设为 `yes`；`/triage` 会读这个标志。）_
+**MR 作为请求入口：`no`。** _（如果本仓库把外部合并请求当作功能请求处理，就设为 `yes`；分诊流程会读取这个标志。）_
 
 当设为 `yes` 时，MR 与 issue 走同样的标签和状态，使用 `glab mr` 的对应命令：
 
@@ -34,9 +36,9 @@
 
 运行 `glab issue view <number> --comments`。
 
-## Wayfinding 操作
+## Wayfinding 操作（可选扩展）
 
-由 `/wayfinder` 使用。**地图**是单个 issue，其**子** issue 是 ticket。
+仅当仓库使用可选的 `wayfinder` 工作流时适用。**地图**是单个 issue，其**子** issue 是 ticket。
 
 - **地图**：一个打上 `wayfinder:map` 标签的 issue，持有 Notes / Decisions-so-far / Fog 正文。`glab issue create --label wayfinder:map`。（在拥有原生 epic 的 GitLab 版本上，也可以用一个 epic 持有地图；带标签的 issue 在任何地方都能用。）
 - **子 ticket**：一个在其描述顶部带有 `Part of #<map>` 的 issue，标签为 `wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。一旦被认领，ticket 被指派给驱动它的开发者。

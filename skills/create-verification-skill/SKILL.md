@@ -1,12 +1,12 @@
 ---
 name: create-verification-skill
-description: 生成一个项目本地的验证技能，像用户一样驱动你的应用——支持任意语言、框架或平台。用于 /create-verification-skill、“make a control skill for this repo”，或当项目没有脚本化的方式来证明 UI/CLI/服务行为时。
+description: 显式调用（/create-verification-skill）：为当前项目生成一个本地验证技能，用脚本化方式像真实用户一样启动、驱动应用并留存行为证据，支持任意语言、框架或平台。
 disable-model-invocation: true
 ---
 
 # 创建验证 skill
 
-每个严肃的项目都需要一种脚本化的方式来驱动真实应用并证明其行为：启动它，像用户一样操作某个功能，并捕获证据。本 skill 会生成一个针对该仓库定制的项目本地 skill（`.cursor/skills/verify-<app>/`）。你编写的是生成器面向下一个 agent 的输出，而不是面向人类：它会在任务中途、在毫无背景的情况下，被一个从未见过该应用的 agent 阅读。
+每个严肃的项目都需要一种脚本化的方式来驱动真实应用并证明其行为：启动它，像用户一样操作某个功能，并捕获证据。本 skill 会生成一个针对该仓库定制的项目本地 skill（先探测项目已有技能目录，按 `.agents/skills/` > `.claude/skills/` > `.cursor/skills/` 选择，若均不存在则默认写入 `.agents/skills/verify-<app>/`）。你编写的是面向下一个 agent 的操作手册，而不是面向人类：它会在任务中途、在毫无背景的情况下，被一个从未见过该应用的 agent 阅读。
 
 ## 1. 调研仓库，而不是询问用户
 
@@ -22,7 +22,7 @@ disable-model-invocation: true
 
 ## 2. 生成 skill
 
-编写 `.cursor/skills/verify-<app>/SKILL.md`，包含 YAML frontmatter（`name: verify-<app>` 以及一个 `description`，说明应用、交互面以及何时使用它——没有 frontmatter 的 skill 永远不会注册），并包含以下章节，每一节都基于调研实际发现的内容（不留占位符）：
+在选定的技能目录下编写 `verify-<app>/SKILL.md`，包含 YAML frontmatter（`name: verify-<app>` 以及一个 `description`，说明应用、交互面以及何时使用它——没有 frontmatter 的 skill 永远不会注册），并包含以下章节，每一节都基于调研实际发现的内容（不留占位符）：
 
 - **Launch:** 用于验证时启动应用的精确命令，以及如何判断它已就绪（某行日志、某个提示符）。启动必须能从空数据目录到达可用状态，包括处理任何迁移和种子数据。就绪意味着可用，而不仅是进程有响应。数据库健康检查可能已经通过，而其初始化脚本仍在运行。包含 teardown。对于短生命周期的 CLI 或 TUI，没有需要保持存活的服务器：launch 意味着构建一次二进制文件（或安装依赖），然后在各自隔离的 PTY 或 tmux 会话中启动每次 drive。
 - **Doctor:** 一个只读检查，回答“这个实例值得驱动吗？”——进程已启动、版本/构建正确、端口由我们持有、认证有效。只要出现任何异常，agent 就会先运行它。
@@ -33,12 +33,12 @@ disable-model-invocation: true
 
 ## 3. 初始化功能地图
 
-创建 `.cursor/skills/verify-<app>/features/README.md`，并为你能识别出的每个面向用户的功能创建一个文件（开始时目标为前 3-5 个，来源可以是路由、命令、菜单或文档）。遵循 [`references/feature-map-example/`](references/feature-map-example/) 中的结构，包含一个 README 索引和每个功能一个文件。每个文件都从用户视角回答：该功能是什么、如何到达它、如何用 harness 驱动它，以及什么可观察的最终状态能证明它有效。四个 H2 是 `Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>` 和 `Gotchas`。如果种子数据缺少某条 journey 所需的前置条件，该 journey 应报告失败，原因写入该功能的 `Gotchas`。绝不要为了让 journey 通过而削弱它。功能地图是仓库维护的验证来源；当地图列出了其他入口时，只驱动一个方便入口的证明是不完整的。
+在同一个技能目录下创建 `verify-<app>/features/README.md`，并为你能识别出的每个面向用户的功能创建一个文件（开始时目标为前 3-5 个，来源可以是路由、命令、菜单或文档）。遵循 [`references/feature-map-example/`](references/feature-map-example/) 中的结构，包含一个 README 索引和每个功能一个文件。每个文件都从用户视角回答：该功能是什么、如何到达它、如何用 harness 驱动它，以及什么可观察的最终状态能证明它有效。四个 H2 是 `Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>` 和 `Gotchas`。如果种子数据缺少某条 journey 所需的前置条件，该 journey 应报告失败，原因写入该功能的 `Gotchas`。绝不要为了让 journey 通过而削弱它。功能地图是仓库维护的验证来源；当地图列出了其他入口时，只驱动一个方便入口的证明是不完整的。
 
 ## 4. 在交付前验证生成的 skill
 
 将其自身说明端到端运行一次：launch、doctor、驱动一个已映射的功能（一个就够；地图的存在是为了让后续运行覆盖其余功能）、捕获证据、清理。清理后，确认证据仍存在于指定位置——吃掉证明的清理会导致此步骤失败。修复失败之处，并在每次失败迭代后也运行生成的清理，避免损坏的尝试留下进程和端口。从未执行过的生成 skill 只是草稿，不是可交付物。如果你是在真实目标的替身中完成验证（用容器代替全新 VM，用本地 stack 代替远程 stack），请列出替身执行了而真实目标不会执行的每一个设置步骤。在真实目标上的运行覆盖它们之前，这些步骤仍处于未验证状态。
 
-## 5. 提供维护循环
+## 5. 提供维护指引
 
-引导用户使用 `/maintain-verification-skill`，以便在应用变化时保持功能地图准确。仅在用户询问时建议执行频率。
+交付后简明告知用户：每当应用的路由、命令、启动方式或核心交互发生变化时，应同步更新 `verify-<app>/features/` 功能地图并重跑一次验证，以防验证手册漂移。仅在用户询问时建议维护频率。

@@ -7,7 +7,8 @@
 - **创建 issue**：`gh issue create --title "..." --body "..."`。多行正文用 heredoc。
 - **读取 issue**：`gh issue view <number> --json number,title,body,labels,comments`。
 - **列出 issue**：`gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`，配以合适的 `--label` 和 `--state` 过滤。
-- **把某个 issue 设成父 issue 的子 issue**：`gh issue create --parent <parent> ...`，或事后 `gh issue edit <parent> --add-sub-issue <child>`（`gh` 2.94+）。更老的 `gh`：`gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`（数据库 id，见下方 **Blocking**）。不支持子 issue 时，在子 issue 正文顶部写 `Part of #<parent>`。
+- **把某个 issue 设成父 issue 的子 issue**：`gh issue create --parent <parent> ...`，或事后 `gh issue edit <parent> --add-sub-issue <child>`（`gh` 2.94+）。更老的 `gh`：`gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`（数据库 id，见下方 **声明阻塞边**）。不支持子 issue 时，在子 issue 正文顶部写 `Part of #<parent>`。
+- **声明阻塞边（Blocked by）**：使用 GitHub 原生 issue 依赖：`gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`，其中 `<blocker-db-id>` 是阻塞者的数字**数据库 id**（`gh api repos/<owner>/<repo>/issues/<n> --jq .id`，*不是* `#number` 也不是 `node_id`）。原生依赖不可用时，退回在子 issue 正文顶部写 `Blocked by: #<n>, #<n>`。
 - **在 issue 上评论**：`gh issue comment <number> --body "..."`
 - **打上 / 移除标签**：`gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **关闭**：`gh issue close <number> --comment "..."`
@@ -16,7 +17,7 @@
 
 ## 把 Pull Request 当作分诊入口
 
-**PR 作为请求入口：否。** _（如果本仓库把外部 PR 当作功能请求处理，就设为 `yes`；`/triage` 会读这个标志。）_
+**PR 作为请求入口：`no`。** _（如果本仓库把外部 PR 当作功能请求处理，就设为 `yes`；分诊流程会读取这个标志。）_
 
 当设为 `yes` 时，PR 与 issue 走同样的标签和状态，使用 `gh pr` 的对应命令：
 
@@ -34,9 +35,9 @@ GitHub 的 issue 和 PR 共用一个编号空间，所以裸的 `#42` 可能是�
 
 按上面 **读取 issue** 的方式读它。
 
-## Wayfinding 操作
+## Wayfinding 操作（可选扩展）
 
-由 `/wayfinder` 使用。**地图**是单个 issue，其**子** issue 是 ticket。
+仅当仓库使用可选的 `wayfinder` 工作流时适用。**地图**是单个 issue，其**子** issue 是 ticket。
 
 - **地图**：一个打上 `wayfinder:map` 标签的 issue，持有 Notes / Decisions-so-far / Fog 正文。`gh issue create --label wayfinder:map`。
 - **子 ticket**：一个作为 GitHub 子 issue 链接到地图的 issue（见 **把某个 issue 设成父 issue 的子 issue**）。在未启用子 issue 的地方，把子 issue 加到地图正文里的任务清单，并在子 issue 正文顶部写 `Part of #<map>`。标签：`wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。一旦被认领，ticket 被指派给驱动它的开发者。

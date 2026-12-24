@@ -1,5 +1,5 @@
 interface:
-  display_name: "Setup Matt Pocock Skills"
-  short_description: "Configure a repo for the skills"
+  display_name: "初始化工程 Skill 配置"
+  short_description: "为仓库配置 issue 跟踪器、分诊标签词表与领域文档布局"
 policy:
   allow_implicit_invocation: false

@@ -26,14 +26,14 @@ disable-model-invocation: true
 - `docs/adr/` 以及任何 `src/*/docs/adr/` 目录
 - `docs/agents/`：这个 skill 之前的产出是否已经存在？
 - `.scratch/`：表明本地 markdown issue 跟踪器的约定已在使用的信号
-- `triage` skill 是否已安装？（与本 skill 并列的 `triage` skill 文件夹，或你可用 skills 中的 `triage`。）这决定 B 节到底跑不跑。
+- 标签消费方 skill 是否已安装？（如 `triage`、`to-spec`、`to-tickets` 中任意一个存在。）只要其中任一消费方存在，就运行 B 节以生成 `triage-labels.md`。
 - monorepo 信号：`pnpm-workspace.yaml`、`package.json` 里的 `workspaces` 字段，或 `packages/*` 下填满了内容并各自带有 `src/`。这些只会出现在真正的大型多包仓库里；它们缺失就意味着单上下文，几乎每个仓库都是如此。
 
 ### 2. 呈现发现并提问
 
 总结哪些已存在、哪些缺失。然后按顺序处理各节。一节，一个答案，然后下一节。
 
-每一节都以推荐的答案开头，这样用户一个词就能接受。只有当选择确实分叉时才给一行解释；当探索已经确定了答案时就整节跳过（`triage` 未安装时跳过 B 节，没有 monorepo 时跳过 C 节）。
+每一节都以推荐的答案开头，这样用户一个词就能接受。只有当选择确实分叉时才给一行解释；当探索已经确定了答案时就整节跳过（无标签消费方 skill 时跳过 B 节，没有 monorepo 时跳过 C 节）。
 
 **A 节：Issue 跟踪器。**
 
@@ -48,9 +48,7 @@ disable-model-invocation: true
 
 把选择记录在 `docs/agents/issue-tracker.md`。GitHub 和 GitLab 模板带有一个"把 PR 作为请求入口"（PRs as a request surface）的标志，默认**关闭**。保持关闭，也不要主动提起：想要把外部 PR 放进分诊队列的用户，之后可以在文件里自己打开这个标志。
 
-**B 节：分诊标签词表。** 如果 `triage` skill 未安装（探索已经告诉你了），整节跳过，因为没安装的 skill 不需要标签。
-
-如果已安装，只问一个问题：
+**B 节：分诊标签词表。** 如果仓库未安装任何标签消费方 skill（`triage`、`to-spec`、`to-tickets`），整节跳过。只要安装了其中任一个（本套技能默认包含 `to-spec` 与 `to-tickets`），就运行本节，只问一个问题：
 
 > 你想保留默认的分诊标签吗？（推荐：**是**）
 
@@ -65,7 +63,7 @@ disable-model-invocation: true
 给用户看一份草稿：
 
 - 要加到 `CLAUDE.md` / `AGENTS.md` 中正在编辑的那一个里的 `## Agent skills` 区块（选择规则见第 4 步）
-- `docs/agents/issue-tracker.md`、`docs/agents/domain.md` 和 `docs/agents/triage-labels.md` 的内容（最后这个仅在 `triage` 已安装时）
+- `docs/agents/issue-tracker.md`、`docs/agents/domain.md` 和 `docs/agents/triage-labels.md` 的内容（最后这个在 B 节跑过时包含）
 
 先让他们编辑，再写入。
 
@@ -99,7 +97,7 @@ disable-model-invocation: true
 [一句话说明布局："单上下文" 或 "多上下文"]。见 `docs/agents/domain.md`。
 ```
 
-仅当 `triage` 已安装且 B 节跑过时，才包含 `### Triage labels` 子区块并写入 `docs/agents/triage-labels.md`。没跑时，两者都省略。
+仅当 B 节跑过时，才包含 `### Triage labels` 子区块并写入 `docs/agents/triage-labels.md`。没跑时，两者都省略。
 
 当 B 节运行在 GitHub 或 GitLab 上时，为跟踪器缺少的每个已配置标签创建它（`gh label create` / `glab label create`）。
 
@@ -108,7 +106,7 @@ disable-model-invocation: true
 - [issue-tracker-github.md](./issue-tracker-github.md)：GitHub issue 跟踪器
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md)：GitLab issue 跟踪器
 - [issue-tracker-local.md](./issue-tracker-local.md)：本地 markdown issue 跟踪器
-- [triage-labels.md](./triage-labels.md)：标签映射（仅在 `triage` 已安装时）
+- [triage-labels.md](./triage-labels.md)：标签映射（在 B 节跑过时写入）
 - [domain.md](./domain.md)：领域文档的消费方规则 + 布局
 
 对"其他" issue 跟踪器，根据用户的描述从零写 `docs/agents/issue-tracker.md`。

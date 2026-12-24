@@ -6,7 +6,7 @@
 
 两种选择，交换的是两种负载：
 
-- 一个**模型调用（model-invoked）**的 skill 保留 `description`，这样 agent 能自主触发它，其他 skill 也能触达它。你仍然可以键入它的名字：模型调用总是_包含_用户触达；description 只会增加 agent 的发现能力，从不会夺走人的。description 是 skill 的顶层上下文指针，被迫始终加载：用永久的上下文负载换取可发现性。一个内容全是参考的模型调用 skill，也是共享参考的一个归宿：另一个 skill 可以调用它，所以多个 skill 都需要的参考只住在一个地方。做法：省略 `disable-model-invocation`，并写一段面向模型、携带触分支的 description（`SKILL.md` 里的指针撰写规则完全适用）。
+- 一个**模型调用（model-invoked）**的 skill 保留 `description`，这样 agent 能自主触发它，其他 skill 也能触达它。你仍然可以键入它的名字：模型调用总是**包含**用户触达；description 只会增加 agent 的发现能力，从不会夺走人的。description 是 skill 的顶层上下文指针，被迫始终加载：用永久的上下文负载换取可发现性。一个内容全是参考的模型调用 skill，也是共享参考的一个归宿：另一个 skill 可以调用它，所以多个 skill 都需要的参考只住在一个地方。做法：省略 `disable-model-invocation`，并写一段面向模型、携带触发分支的 description（`SKILL.md` 里的指针撰写规则完全适用）。
 - 一个**用户调用（user-invoked）**的 skill 会把 description 从 agent 的触达范围里剥掉：只有键入它名字的人才能调用它，其他任何 skill 都不能。零上下文负载，但它消耗认知负载：你就是那个必须记住它存在的索引。做法：设置 `disable-model-invocation: true`；`description` 变成面向人的：一行摘要，触发表被剥掉。
 
 只有当 agent 必须自己触达该 skill、或另一个 skill 必须触达它时，才选模型调用。如果它永远只靠手工触发，就让它成为用户调用，不付任何上下文负载。

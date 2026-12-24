@@ -1,6 +1,6 @@
 ---
 name: karpathy-guidelines
-description: 减少常见 LLM 编码错误的行为准则。在编写、审查或重构代码时使用，以避免过度复杂化、进行外科手术式改动、明确假设，并定义可验证的成功标准。
+description: 增量修改代码与修复 bug 时的精简工程纪律：当用户强调最小改动、外科手术式修改、避免过度设计、控制改动扩散或明确前置假设与验证标准时使用。执行显式架构加深重构（improve-codebase-architecture）或严格测试先行（tdd）时，以对应专项技能流程为准。
 license: MIT
 ---
 
