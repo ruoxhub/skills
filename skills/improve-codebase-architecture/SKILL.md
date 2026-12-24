@@ -55,7 +55,7 @@ YAGNI：加深的回报在于让未来的修改更容易，所以先看近期在
 
 按 [HTML-REPORT.md](HTML-REPORT.md) 写一个单文件 HTML 报告（默认通过 CDN 加载 Tailwind 与 Mermaid；离线/受限网络环境改用内联 CSS 与内联 SVG）。它拥有卡片字段、图示模式、样式和语调。
 
-- 位置：系统临时目录（`$TMPDIR`，回退 `/tmp`；Windows 用 `%TEMP%`），文件名 `architecture-review-<YYYYMMDD-HHMMSS>.html`，不落到仓库里。
+- 位置：项目路径下的 `.tmp/improve-codebase-architecture/`（相对仓库根；目录不存在则先创建），文件名 `architecture-review-<YYYYMMDD-HHMMSS>.html`。
 - 尝试打开：Linux `xdg-open <path>`，macOS `open <path>`，Windows `start "" "<path>"`。打不开（无头环境、远程会话）不算失败，告诉用户绝对路径即可。
 - 命名：领域概念用 `GLOSSARY.md` 的词（"Order intake 模块"，不说 "FooBarHandler" 或 "Order service"），架构概念用 `codebase-design` 的词。
 - 报告语言跟随用户的对话语言。

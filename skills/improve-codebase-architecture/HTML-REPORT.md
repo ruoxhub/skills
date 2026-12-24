@@ -1,6 +1,6 @@
 # HTML 报告格式（HTML Report Format）
 
-架构评审渲染成系统临时目录里的单个自包含 HTML 文件。Tailwind 和 Mermaid 来自 CDN。Mermaid 处理图形状的结构；手搭的 div 和内联 SVG 处理更有编辑感的视觉（体量图、剖面图）。两者混用：全靠 Mermaid 会显得千篇一律。
+架构评审渲染成项目路径下 `.tmp/improve-codebase-architecture/` 里的单个自包含 HTML 文件。Tailwind 和 Mermaid 来自 CDN。Mermaid 处理图形状的结构；手搭的 div 和内联 SVG 处理更有编辑感的视觉（体量图、剖面图）。两者混用：全靠 Mermaid 会显得千篇一律。
 
 ## 脚手架（Scaffold）
 
