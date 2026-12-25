@@ -5,7 +5,7 @@ argument-hint: "下一次会话将用来做什么？"
 disable-model-invocation: true
 ---
 
-写一份面向下一位接手 agent 的结构化交接文档，保存到操作系统的临时目录（`$TMPDIR`，回退 `/tmp`；Windows 为 `%TEMP%`），不要写入当前工作区。文件名采用防覆盖格式：`handoff-<topic>-<YYYYMMDD-HHMM>.md`。
+写一份面向下一位接手 agent 的结构化交接文档，保存到当前项目路径临时目录（.tmp），不要写入当前工作区。文件名采用防覆盖格式：`handoff-<topic>-<YYYYMMDD-HHMM>.md`。
 
 ## 必填章节
 
